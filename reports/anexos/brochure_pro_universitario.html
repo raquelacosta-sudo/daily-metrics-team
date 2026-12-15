@@ -3,77 +3,111 @@
 <head>
 <meta charset="utf-8">
 <title>Brochure Rappi Pro Universitario</title>
+<!-- Jornada Sans no está disponible en web: Poppins es el equivalente que permite la guía de marca -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
+  /* Paleta Pro: fondo #131517, texto #F3F3F3, dorado #F8B76F → #F7A54E */
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { width: 1500px; height: 900px; font-family: 'Poppins', sans-serif; background: #131517; color: #F3F3F3; }
   .sheet { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 900px; }
-  .panel { padding: 64px 52px; position: relative; }
-  .panel + .panel { border-left: 1px solid #2a2d31; }
+  .panel { padding: 60px 52px; position: relative; text-align: left; }
+  .panel + .panel { border-left: 1px solid #26292d; }
+  .gold { background: linear-gradient(135deg, #F8B76F, #F7A54E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .muted { color: #a9adb3; }
 
   /* Portada */
-  .cover { background: linear-gradient(135deg, #fe663d 0%, #ff3d55 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; }
-  .brand { font-weight: 800; font-size: 34px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
-  .brand .pro { background: #131517; color: #F8B76F; font-size: 20px; padding: 4px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
-  .cover h1 { font-weight: 800; font-size: 60px; line-height: 1.02; letter-spacing: -1.5px; }
+  .cover { display: flex; flex-direction: column; justify-content: space-between;
+           background: radial-gradient(circle at 85% 12%, rgba(248,183,111,0.16), rgba(19,21,23,0) 55%), #131517; }
+  .cobrand { display: flex; align-items: center; gap: 22px; height: 56px; }
+  .rappi { height: 56px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 32px; letter-spacing: -0.5px; color: #F3F3F3; }
+  .tagpro { display: inline-flex; align-items: center; gap: 6px; background: #000; border: 1.5px solid #F8B76F; border-radius: 999px;
+            padding: 4px 13px; font-size: 18px; font-weight: 600; color: #F8B76F; }
+  .sep { width: 1px; height: 40px; background: #3a3e43; }
+  .unilogo { height: 56px; width: 170px; border: 1.5px dashed #5b6066; border-radius: 12px; display: flex; align-items: center;
+             justify-content: center; font-size: 12.5px; color: #a9adb3; text-align: center; line-height: 1.25; }
+  .cover h1 { font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -1.5px; }
   .cover h1 span { display: block; }
-  .cover .sub { font-size: 21px; font-weight: 500; margin-top: 22px; max-width: 380px; line-height: 1.35; }
-  .cover .uni { border: 2px dashed rgba(255,255,255,0.7); border-radius: 16px; padding: 18px 20px; font-size: 16px; font-weight: 500; text-align: center; }
+  .cover .sub { font-size: 19px; font-weight: 500; margin-top: 22px; max-width: 360px; line-height: 1.4; color: #d6d8db; }
+  .cinta { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; background: #000; border: 1.5px solid #3a3e43;
+           border-radius: 10px; padding: 10px 16px; font-size: 16px; font-weight: 600; color: #F8B76F; }
 
-  /* Paneles oscuros */
-  .kicker { color: #F8B76F; font-size: 15px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
-  h2 { font-size: 38px; font-weight: 800; line-height: 1.1; margin: 10px 0 34px; letter-spacing: -0.8px; }
-  .step { display: flex; gap: 18px; margin-bottom: 30px; }
-  .num { flex: 0 0 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #F8B76F, #F7A54E); color: #131517; font-weight: 800; font-size: 28px; display: flex; align-items: center; justify-content: center; }
-  .step h3 { font-size: 21px; font-weight: 600; margin-bottom: 4px; }
-  .step p { font-size: 16px; color: #b9bcc1; line-height: 1.4; }
-  .big { font-size: 74px; font-weight: 800; color: #F8B76F; line-height: 1; }
+  /* Paneles */
+  .kicker { color: #F8B76F; font-size: 14px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+  h2 { font-size: 36px; font-weight: 800; line-height: 1.1; margin: 10px 0 30px; letter-spacing: -0.8px; }
+  .step { display: flex; gap: 16px; margin-bottom: 24px; }
+  .num { flex: 0 0 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #F8B76F, #F7A54E); color: #131517;
+         font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+  .step h3 { font-size: 19px; font-weight: 600; margin-bottom: 3px; }
+  .step p { font-size: 15px; line-height: 1.4; }
+
+  .offers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .offer { background: #1c1f22; border: 1px solid #2c3034; border-radius: 16px; padding: 18px 18px 20px; }
+  .offer .who { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #F3F3F3; }
+  .offer .fig { font-size: 54px; font-weight: 800; line-height: 1; margin-top: 10px; }
+  .offer .unit { font-size: 17px; font-weight: 600; margin-top: 2px; }
+  .offer p { font-size: 13.5px; line-height: 1.4; margin-top: 8px; }
 
   .benefit { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 15px; }
-  .dot { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 2px solid #F8B76F; display: flex; align-items: center; justify-content: center; color: #F8B76F; font-weight: 800; font-size: 17px; }
-  .benefit b { display: block; font-size: 19px; font-weight: 600; }
-  .benefit span { font-size: 15px; color: #b9bcc1; }
-  .forthe { margin-top: 18px; background: #1d2024; border-radius: 16px; padding: 20px 22px; }
-  .forthe .kicker { font-size: 13px; }
-  .forthe p { font-size: 15.5px; color: #dcdee1; margin-top: 8px; line-height: 1.45; }
-  .legal { position: absolute; left: 52px; right: 52px; bottom: 28px; font-size: 11.5px; color: #7d8187; line-height: 1.4; }
-  .cover .legal { color: rgba(255,255,255,0.8); position: static; }
+  .dot { flex: 0 0 32px; height: 32px; border-radius: 50%; border: 2px solid #F8B76F; display: flex; align-items: center;
+         justify-content: center; color: #F8B76F; font-weight: 800; font-size: 16px; }
+  .benefit b { display: block; font-size: 18px; font-weight: 600; }
+  .benefit span { font-size: 14.5px; color: #a9adb3; }
+  .forthe { margin-top: 16px; background: #1c1f22; border-left: 3px solid #F8B76F; border-radius: 12px; padding: 18px 20px; }
+  .forthe .kicker { font-size: 12.5px; }
+  .forthe p { font-size: 15px; color: #d6d8db; margin-top: 6px; line-height: 1.45; }
+  .legal { position: absolute; left: 52px; right: 52px; bottom: 26px; font-size: 11px; color: #6f747a; line-height: 1.4; }
 </style>
 </head>
 <body>
 <div class="sheet">
 
   <section class="panel cover">
-    <div class="brand">Rappi <span class="pro"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 13h16L18 3l-5 4-4-7-4 7-5-4z" fill="#F8B76F"/></svg>Pro</span></div>
-    <div>
-      <h1><span>Tu universidad</span><span>te regala</span><span>Rappi Pro</span></h1>
-      <p class="sub">3 meses sin costo para alumnos y 3 meses para quienes trabajan en el campus.</p>
+    <div class="cobrand">
+      <div class="rappi">Rappi <span class="tagpro"><svg width="17" height="13" viewBox="0 0 18 14"><path d="M1 13h16L18 3l-5 4-4-7-4 7-5-4z" fill="#F8B76F"/></svg>Pro</span></div>
+      <div class="sep"></div>
+      <div class="unilogo">Logo de tu<br>universidad</div>
     </div>
-    <div class="uni">Logo de tu universidad aquí</div>
+    <div>
+      <h1><span>Tu universidad</span><span>te regala</span><span class="gold">Rappi Pro</span></h1>
+      <p class="sub">3 meses gratis para alumnos y Pro Black para quienes trabajan en el campus.</p>
+    </div>
+    <div class="cinta">Exclusivo Pro 👑</div>
   </section>
 
   <section class="panel">
     <div class="kicker">Cómo funciona</div>
-    <h2>Activa hoy, ahorra todo el semestre</h2>
-    <div class="step"><div class="num">1</div><div><h3>Entra con tu correo de la universidad</h3><p>Valida que eres alumno o colaborador en la app de Rappi.</p></div></div>
-    <div class="step"><div class="num">2</div><div><h3>Disfruta 3 meses de Pro</h3><p>Alumnos y colaboradores reciben 3 meses cada uno, sin pagar nada.</p></div></div>
-    <div class="step"><div class="num">3</div><div><h3>Sigue con precio de estudiante</h3><p>Al terminar, tú decides si te quedas, con precio especial para estudiantes.</p></div></div>
-    <div style="margin-top: 18px;"><div class="big">3 + 3</div><p style="font-size:16px;color:#b9bcc1;margin-top:8px;">meses de Pro para tu comunidad: alumnos y colaboradores.</p></div>
+    <h2>Actívalo hoy, ahorra todo el semestre</h2>
+    <div class="step"><div class="num">1</div><div><h3>Entra con tu correo de la universidad</h3><p class="muted">Valida en la app de Rappi que eres alumno o colaborador.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Disfruta tus meses gratis</h3><p class="muted">No pagas nada durante la prueba.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Tú decides si te quedas</h3><p class="muted">Los alumnos siguen con precio de estudiante.</p></div></div>
+    <div class="offers">
+      <div class="offer">
+        <div class="who">Alumnos</div>
+        <div class="fig gold">3</div>
+        <div class="unit">meses gratis</div>
+        <p class="muted">Después, precio de estudiante.</p>
+      </div>
+      <div class="offer">
+        <div class="who">Colaboradores</div>
+        <div class="fig gold">3</div>
+        <div class="unit">meses de Pro Black</div>
+        <p class="muted">6 meses si la alianza sigue en agosto y enero.</p>
+      </div>
+    </div>
   </section>
 
   <section class="panel">
     <div class="kicker">Qué incluye</div>
-    <h2 style="margin-bottom:26px;">Más que envío gratis</h2>
+    <h2 style="margin-bottom:24px;">Más que envío gratis</h2>
     <div class="benefit"><div class="dot">✓</div><div><b>Envíos gratis</b><span>En restaurantes y súper participantes.</span></div></div>
-    <div class="benefit"><div class="dot">✓</div><div><b>Más restaurantes de tu campus</b><span>Cafeterías y comida cerca de clase, con precio Pro.</span></div></div>
-    <div class="benefit"><div class="dot">✓</div><div><b>20% de descuento cada mes</b><span>En papelería, librería y tienda aliada.</span></div></div>
-    <div class="benefit"><div class="dot">✓</div><div><b>Beneficios con marcas aliadas</b><span>Cine, movilidad, música y más.</span></div></div>
-    <div class="benefit"><div class="dot">✓</div><div><b>Ahorro a la vista</b><span>La app te muestra cuánto ahorras cada mes.</span></div></div>
+    <div class="benefit"><div class="dot">✓</div><div><b>15% en restaurantes cerca del campus</b><span>Cafeterías y comida cerca de clase.</span></div></div>
+    <div class="benefit"><div class="dot">✓</div><div><b>20% cada mes en papelería y libros</b><span>En una papelería o librería aliada.</span></div></div>
+    <div class="benefit"><div class="dot">✓</div><div><b>Ahorro a la vista</b><span>La app te dice cuánto ahorras cada mes.</span></div></div>
     <div class="forthe">
       <div class="kicker">Para la universidad</div>
-      <p>Un beneficio sin costo para tu comunidad, tu marca en la app y descuentos en restaurantes, papelerías y librerías cerca de tu campus.</p>
+      <p>Un beneficio sin costo para alumnos y colaboradores, con su logo en el material de Rappi Pro.</p>
     </div>
-    <p class="legal">Material de propuesta interna. Beneficios, aliados y precio de estudiante sujetos a confirmación.</p>
+    <p class="legal">Material de propuesta. Beneficios, aliados y precio de estudiante sujetos a confirmación. Válido con correo .edu.mx o credencial vigente.</p>
   </section>
 
 </div>
