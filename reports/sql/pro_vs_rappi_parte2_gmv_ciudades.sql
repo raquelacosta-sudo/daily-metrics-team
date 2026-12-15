@@ -33,13 +33,7 @@ WHERE TABLE_SCHEMA = 'DES_PROD' AND TABLE_NAME = 'ORDER_DIMENSIONS'
 -- CONSULTA A · GMV y ticket, MX total y top 5 ciudades
 -- Exportar como: pro_parte2_A_gmv_ciudades.csv
 -- ---------------------------------------------------------------------
-WITH zonas AS (
-    SELECT MICROZONE_ID, ANY_VALUE(CITY) AS ciudad   -- ✅ si CITY no existe, usar la del PASO 0
-    FROM RP_SILVER_DB_PROD.DES_PROD.MICROZONES
-    WHERE LEFT(COUNTRY, 2) = 'MX'
-    GROUP BY 1
-),
-pro AS (
+WITH pro AS (
     SELECT APPLICATION_USER_ID AS uid, DATE::DATE AS dia
     FROM RP_GOLD_DB_PROD.GLOBAL_GROWTH.PRIME_ACCOUNT_STATUS_DAILY
     WHERE COUNTRY = 'MX'
@@ -53,12 +47,11 @@ ordenes AS (
            o.APPLICATION_USER_ID                        AS uid,
            YEAR(o.CLOSED_AT)                            AS anio,
            MONTH(o.CLOSED_AT)                           AS mes,
-           COALESCE(z.ciudad, 'Sin ciudad')             AS ciudad,
+           COALESCE(o.CITY_NAME, 'Sin ciudad')          AS ciudad,   -- ✅ ORDER_DIMENSIONS ya trae la ciudad
            IFF(p.uid IS NOT NULL, 'Pro pago', 'No Pro') AS segmento,
            o.GMV_USD                                    AS gmv_usd,   -- ✅ métrica estándar
            o.GMV                                        AS gmv_mxn    -- moneda local, sin efecto tipo de cambio
     FROM RP_GOLD_DB_PROD.DES_PROD.ORDER_DIMENSIONS o
-    LEFT JOIN zonas z ON z.MICROZONE_ID = o.STORE_MICROZONE_ID
     LEFT JOIN pro   p ON p.uid = o.APPLICATION_USER_ID AND p.dia = o.CLOSED_AT::DATE
     WHERE o.COUNTRY = 'MX'
       AND o.COUNT_TO_GMV = TRUE
@@ -131,23 +124,21 @@ ORDER BY 1, 2;
 -- ---------------------------------------------------------------------
 -- CONSULTA C · Wealthy / Non wealthy (MX total)
 -- Exportar como: pro_parte2_C_wealthy.csv
--- ⚠️ Necesita la tabla de clasificación de zonas. En PROD solo hay copia
---    _DEV de SEQ_OPS_ZONES_CLASSIFICATION_Q4_2024. Antes de correr:
---    1) Preguntar al bigdata-bot en #bigdata_on_schedule:
---       "homólogo phoenix de SEQ_OPS_ZONES_CLASSIFICATION_Q4_2024"
---    2) Poner esa tabla en <TABLA_ZONAS_WEALTHY> y revisar los nombres
---       de columna (zona y bandera wealthy).
+-- ✅ Tabla de zonas en PROD: RP_GOLD_DB_PROD.GLOBAL_EXPERIMENTATION.SEQ_CURRENT_QUARTILE_STATUS_VIEW
+--    (clasificación vigente; se cruza por nombre de zona con MICROZONES.ZONE_NAME).
+--    En nov-2026 cruza 99% de las órdenes. Se usa la misma clasificación para 2025 y 2026.
 -- ---------------------------------------------------------------------
-WITH zonas AS (
-    SELECT MICROZONE_ID, ANY_VALUE(ZONE_ID) AS zone_id   -- ✅ validar con PASO 0
+WITH w AS (
+    SELECT ZONE, ANY_VALUE(WEALTHY) AS wealthy
+    FROM RP_GOLD_DB_PROD.GLOBAL_EXPERIMENTATION.SEQ_CURRENT_QUARTILE_STATUS_VIEW
+    WHERE COUNTRY ILIKE 'MX%'
+    GROUP BY 1
+),
+z AS (
+    SELECT MICROZONE_ID, ANY_VALUE(ZONE_NAME) AS zone_name
     FROM RP_SILVER_DB_PROD.DES_PROD.MICROZONES
     WHERE LEFT(COUNTRY, 2) = 'MX'
     GROUP BY 1
-),
-zonas_w AS (
-    SELECT zone_id, IFF(wealthy = 1, 'Wealthy', 'Non wealthy') AS tipo_zona
-    FROM <TABLA_ZONAS_WEALTHY>
-    WHERE country = 'MX'
 ),
 pro AS (
     SELECT APPLICATION_USER_ID AS uid, DATE::DATE AS dia
@@ -161,12 +152,12 @@ pro AS (
 ordenes AS (
     SELECT o.ORDER_ID, o.APPLICATION_USER_ID AS uid,
            YEAR(o.CLOSED_AT) AS anio, MONTH(o.CLOSED_AT) AS mes,
-           COALESCE(w.tipo_zona, 'Sin clasificar')      AS tipo_zona,
+           COALESCE(w.wealthy, 'Sin clasificar')        AS tipo_zona,
            IFF(p.uid IS NOT NULL, 'Pro pago', 'No Pro') AS segmento,
            o.GMV_USD AS gmv_usd, o.GMV AS gmv_mxn
     FROM RP_GOLD_DB_PROD.DES_PROD.ORDER_DIMENSIONS o
-    LEFT JOIN zonas   z ON z.MICROZONE_ID = o.STORE_MICROZONE_ID
-    LEFT JOIN zonas_w w ON w.zone_id = z.zone_id
+    LEFT JOIN z ON z.MICROZONE_ID = o.STORE_MICROZONE_ID
+    LEFT JOIN w ON w.ZONE = z.zone_name
     LEFT JOIN pro     p ON p.uid = o.APPLICATION_USER_ID AND p.dia = o.CLOSED_AT::DATE
     WHERE o.COUNTRY = 'MX' AND o.COUNT_TO_GMV = TRUE
       AND o.CLOSED_AT >= '2025-01-01' AND o.CLOSED_AT < '2026-12-01'
@@ -192,13 +183,7 @@ ORDER BY 1, 2, 3, 4;
 -- Exportar como: pro_parte2_D_churn_ciudades.csv
 --   churn = pidió el mes anterior y este mes no (base: los del mes anterior)
 -- ---------------------------------------------------------------------
-WITH zonas AS (
-    SELECT MICROZONE_ID, ANY_VALUE(CITY) AS ciudad
-    FROM RP_SILVER_DB_PROD.DES_PROD.MICROZONES
-    WHERE LEFT(COUNTRY, 2) = 'MX'
-    GROUP BY 1
-),
-pro AS (
+WITH pro AS (
     SELECT APPLICATION_USER_ID AS uid, DATE::DATE AS dia
     FROM RP_GOLD_DB_PROD.GLOBAL_GROWTH.PRIME_ACCOUNT_STATUS_DAILY
     WHERE COUNTRY = 'MX'
@@ -210,10 +195,9 @@ pro AS (
 um AS (  -- usuario-mes, con su ciudad principal y si fue Pro
     SELECT o.APPLICATION_USER_ID AS uid,
            DATE_TRUNC('month', o.CLOSED_AT)::DATE AS mes,
-           MODE(COALESCE(z.ciudad, 'Sin ciudad')) AS ciudad,
+           MODE(COALESCE(o.CITY_NAME, 'Sin ciudad')) AS ciudad,
            MAX(IFF(p.uid IS NOT NULL, 1, 0))      AS es_pro
     FROM RP_GOLD_DB_PROD.DES_PROD.ORDER_DIMENSIONS o
-    LEFT JOIN zonas z ON z.MICROZONE_ID = o.STORE_MICROZONE_ID
     LEFT JOIN pro   p ON p.uid = o.APPLICATION_USER_ID AND p.dia = o.CLOSED_AT::DATE
     WHERE o.COUNTRY = 'MX' AND o.COUNT_TO_GMV = TRUE
       AND o.CLOSED_AT >= '2024-12-01' AND o.CLOSED_AT < '2026-12-01'
@@ -252,11 +236,12 @@ ORDER BY 1, 2, 3, 4;
 
 -- =====================================================================
 -- Supuestos / riesgos
--- * La ciudad sale de la microzona de la tienda (STORE_MICROZONE_ID).
+-- * La ciudad sale de ORDER_DIMENSIONS.CITY_NAME.
 -- * GMV en USD trae el efecto del tipo de cambio; GMV en MXN no.
 --   Para crecimiento real conviene mirar MXN.
 -- * La consulta B solo usa la tabla de estatus Pro (no órdenes):
 --   cuenta altas y bajas reales de la membresía de pago.
--- * La consulta C no corre hasta tener la tabla de zonas wealthy en PROD.
+-- * Corrida el 15-dic-2026 desde Claude (conector de Snowflake). A tardó ~3.5 min,
+--   C ~2 min y D ~2 min. Resultados en reports/proyecto_pro/resultados_2026-12-15/.
 -- * Nov-2026 puede moverse unos días por cierres tardíos.
 -- =====================================================================
