@@ -1,0 +1,59 @@
+name: 📉 Seguimiento semanal del plan de markdown
+
+on:
+  # Lunes 10:00 AM hora CDMX (16:00 UTC), después de que se actualiza la hoja (9 AM)
+  schedule:
+    - cron: '0 16 * * 1'
+
+  workflow_dispatch:
+    inputs:
+      semana:
+        description: 'Lunes de la semana a reportar (AAAA-MM-DD, opcional)'
+        required: false
+        default: ''
+
+jobs:
+  markdown:
+    name: Actualizar markdown_plan.json
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install --quiet -r scripts/requirements.txt
+
+      - name: Calcular markdown vs plan
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          # GID de la pestaña "Markdown Plan": Settings → Secrets and variables → Actions → Variables
+          GID_MARKDOWN: ${{ vars.GID_MARKDOWN }}
+          SEMANA: ${{ github.event.inputs.semana }}
+        run: |
+          if [ -n "$SEMANA" ]; then
+            python scripts/markdown_plan.py --semana "$SEMANA"
+          else
+            python scripts/markdown_plan.py
+          fi
+
+      - name: Commit y push si hay cambios
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add markdown_plan.json markdown_plan.md 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "ℹ️  Sin cambios en el reporte de markdown – nada que commitear"
+          else
+            FECHA=$(date -u +%Y-%m-%d)
+            git commit -m "data: markdown plan $FECHA"
+            git push
+            echo "✅ Reporte de markdown publicado"
+          fi
